@@ -134,10 +134,11 @@ function rs(n){return"₹"+num(Math.round(n*100)/100)}
 function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
 function blank(){return{name:"",mobile:"",kind:"school",pocket:0,items:[],att:[],exp:[],goal:{name:"",target:0},sav:[]}}
 function load(m){var r=ls("ss_"+m),o=blank();if(r){try{var j=JSON.parse(r);for(var k in j)o[k]=j[k]}catch(e){}}o.mobile=m;return o}
-var CU=null,ctimer=null,gwant=false;
+var CU=null,ctimer=null,gwant=false,wipeAsk=false;
 function cl(h,e){return lang==="hi"?h:e}
 function cloudPush(){if(!CU||!window.FB||!S)return;clearTimeout(ctimer);ctimer=setTimeout(function(){window.FB.push(CU.uid,S).catch(function(){})},1500)}
 function save(){if(S&&S.mobile){S._ts=Date.now();ls("ss_"+S.mobile,JSON.stringify(S));cloudPush()}}
+try{document.addEventListener("visibilitychange",function(){if(document.hidden&&CU&&window.FB&&S){clearTimeout(ctimer);window.FB.push(CU.uid,S).catch(function(){})}})}catch(e){}
 function adopt(d){S=Object.assign(blank(),d);ls("ss_last",S.mobile);ls("ss_"+S.mobile,JSON.stringify(S))}
 function authCb(u){CU=u;if(!u){go();return}
   window.FB.pull(u.uid).then(function(d){
@@ -241,6 +242,16 @@ app.addEventListener("click",function(ev){
     if(a==="ereset"){window.FB.reset(em).then(function(){toast(cl("पासवर्ड रीसेट का लिंक ईमेल पर भेजा","Reset link sent to your email"))}).catch(ER);return}
     if(pw.length<6){toast(cl("पासवर्ड कम से कम 6 अक्षर का रखें","Password needs 6+ characters"));return}
     gwant=!S;(a==="esign"?window.FB.emailUp(em,pw):window.FB.emailIn(em,pw)).catch(ER);return}
+  if(a==="wipe1"){wipeAsk=true;go();return}
+  if(a==="wipe0"){wipeAsk=false;go();return}
+  if(a==="wipe2"){
+    var fin=function(){try{if(S&&S.mobile)localStorage.removeItem("ss_"+S.mobile);localStorage.removeItem("ss_last")}catch(e){}S=null;wipeAsk=false;tab="home";toast(cl("डेटा मिटा दिया गया","Data deleted"));go()};
+    if(CU&&window.FB){
+      var wp=v("w_pw");if(window.FB.prov()==="password"&&!wp){toast(cl("पासवर्ड लिखें","Enter password"));return}
+      clearTimeout(ctimer);
+      window.FB.wipe(wp).then(function(){CU=null;fin()}).catch(function(e){var c=(e&&e.code||"").replace("auth/","");toast(/credential|password/.test(c)?cl("पासवर्ड ग़लत है","Wrong password"):cl("नहीं मिट पाया, दोबारा कोशिश करें","Could not delete, try again")+" ("+c+")");go()})
+    }else fin();
+    return}
   if(a==="gsign"){if(!window.FB){toast(cl("इंटरनेट चालू करें","Turn on internet"));return}gwant=!S;window.FB.sign().catch(function(e){gwant=false;toast(cl("लॉगिन नहीं हुआ","Login failed")+" ("+((e&&e.code||"").replace("auth/",""))+")")})}
   else if(a==="gsync"){if(!CU)return;S._ts=Date.now();window.FB.push(CU.uid,S).then(function(){toast(cl("क्लाउड में सेव हो गया","Saved to cloud"))}).catch(function(){toast(cl("सेव नहीं हुआ","Save failed"))})}
   else if(a==="gout"){window.FB.out()}
@@ -349,12 +360,16 @@ function vMe(){
   var s=S.kind==="school"?t("class")+" "+S.cls+(+S.cls>=11?" · "+t(S.stream):""):S.course||"";
   var med="";for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===S.medium)med=LANGS[i][1];
   var o=vMeOld().replace(/<div class="seg" style="margin-top:10px">[\s\S]*?<\/div>/,"");
+  var dz='<div class="card" style="border:1px solid #d93025"><h3 style="color:#d93025">'+esc(cl("डेटा हमेशा के लिए मिटाएँ","Delete my data forever"))+'</h3>';
+  if(!wipeAsk)dz+='<p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("आपका अकाउंट और सारा डेटा (पढ़ाई, पैसे, बचत) हमेशा के लिए मिट जाएगा। इसे वापस नहीं लाया जा सकता।","Your account and all data will be erased forever. This cannot be undone."))+'</p><button class="ghost" style="width:100%;color:#d93025" data-a="wipe1">'+esc(cl("मेरा डेटा मिटाएँ","Delete my data"))+'</button>';
+  else dz+='<p style="margin:0 0 10px;font-weight:600">'+esc(cl("क्या आप पक्का मिटाना चाहते हैं?","Are you sure?"))+'</p>'+((CU&&window.FB&&window.FB.prov()==="password")?'<input id="w_pw" type="password" autocomplete="current-password" placeholder="'+esc(cl("पुष्टि के लिए अपना पासवर्ड लिखें","Enter your password to confirm"))+'" style="margin-bottom:10px">':'')+'<div class="row"><button class="grow" style="background:#d93025" data-a="wipe2">'+esc(cl("हाँ, हमेशा के लिए मिटाएँ","Yes, delete forever"))+'</button><button class="ghost grow" data-a="wipe0">'+esc(cl("रद्द करें","Cancel"))+'</button></div>';
+  dz+='</div>';
   var cc='<div class="card"><h3>'+esc(cl("क्लाउड बैकअप","Cloud backup"))+'</h3>';
   if(!window.FB)cc+='<p style="margin:0;color:var(--mut)">'+esc(cl("इंटरनेट चालू करके ऐप दोबारा खोलें।","Open the app again with internet on."))+'</p>';
   else if(!CU)cc+='<p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("Google से जुड़ें। फ़ोन बदलने पर भी आपका डेटा वापस मिलेगा।","Sign in with Google. Your data comes back even on a new phone."))+'</p><button style="width:100%" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button>';
   else cc+='<p style="margin:0 0 10px">'+esc(CU.email||"")+'</p><div class="row"><button class="grow" data-a="gsync">'+esc(cl("अभी सेव करें","Save now"))+'</button><button class="ghost grow" data-a="gout">'+esc(cl("Google हटाएँ","Disconnect"))+'</button></div>';
   cc+='</div>';
-  return cc+'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o;
+  return'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
 }
 app.addEventListener("change",function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute("data-w");if(k&&W){W[k]=ev.target.value;go()}});
 app.addEventListener("click",function(ev){
@@ -381,8 +396,8 @@ app.addEventListener("click",function(ev){
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,deleteUser,reauthenticateWithPopup,reauthenticateWithCredential,EmailAuthProvider}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 try{
 var app=initializeApp({apiKey:"AIzaSyByMd1eHq_S0F3Np7qY0QvW2ptVQvZEsnc",authDomain:"student-saathi-755d7.firebaseapp.com",projectId:"student-saathi-755d7",storageBucket:"student-saathi-755d7.firebasestorage.app",messagingSenderId:"1007959640156",appId:"1:1007959640156:web:4c63cd7319d0c0f5b6be99"});
 var auth=getAuth(app),db=getFirestore(app);
@@ -391,6 +406,8 @@ window.FB={
  out:function(){return signOut(auth)},
  emailIn:function(e,p){return signInWithEmailAndPassword(auth,e,p)},
  emailUp:function(e,p){return createUserWithEmailAndPassword(auth,e,p)},
+ prov:function(){var u=auth.currentUser;return u&&u.providerData[0]?u.providerData[0].providerId:""},
+ wipe:function(pw){var u=auth.currentUser;var r=(u.providerData[0]&&u.providerData[0].providerId==="password")?reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw)):reauthenticateWithPopup(u,new GoogleAuthProvider());return r.then(function(){return deleteDoc(doc(db,"users",u.uid))}).then(function(){return deleteUser(u)})},
  reset:function(e){return sendPasswordResetEmail(auth,e)},
  push:function(uid,S){return setDoc(doc(db,"users",uid),{data:JSON.stringify(S),ts:S._ts||Date.now()})},
  pull:function(uid){return getDoc(doc(db,"users",uid)).then(function(r){if(!r.exists())return null;var d=JSON.parse(r.data().data);d._ts=d._ts||r.data().ts||0;return d})}
