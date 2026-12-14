@@ -143,7 +143,7 @@ function authCb(u){CU=u;if(!u){go();return}
   window.FB.pull(u.uid).then(function(d){
     if(d){if(!S||(d._ts||0)>(S._ts||0)){adopt(d);toast(cl("क्लाउड से डेटा आ गया","Data loaded from cloud"))}else{save()}}
     else if(S){save();toast(cl("क्लाउड में सेव हो गया","Saved to cloud"))}
-    else if(gwant){var b=blank();b.name=(u.displayName||"").split(" ")[0];b.mobile="g"+u.uid.slice(0,9);S=b;save()}
+    else if(gwant){var b=blank();b.name=(u.displayName||(u.email||"").split("@")[0]).split(" ")[0];b.mobile="g"+u.uid.slice(0,9);S=b;save()}
     gwant=false;go()
   }).catch(function(){toast(cl("क्लाउड से जुड़ नहीं पाया","Cloud not reachable"));go()})}
 function icon(n){var p={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',study:'<path d="M4 5h7a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-7a2 2 0 00-2 2v13a2 2 0 012-2h7z"/>',money:'<path d="M3 7h18v12H3zM3 7l2-3h14l2 3M15 13h3"/>',save:'<path d="M12 3a8 8 0 100 16 8 8 0 000-16zM12 7v6l3 2"/>',me:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0z"/>'};return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+p[n]+'</svg>'}
@@ -233,6 +233,14 @@ function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
 function go(){window.__ss.render()}
 app.addEventListener("click",function(ev){
   var b=ev.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a"),x=b.getAttribute("data-v");
+  if(a==="elogin"||a==="esign"||a==="ereset"){
+    if(!window.FB){toast(cl("इंटरनेट चालू करें","Turn on internet"));return}
+    var em=v("g_em").trim(),pw=v("g_pw");
+    if(!/^\S+@\S+\.\S+$/.test(em)){toast(cl("सही ईमेल लिखें","Enter a valid email"));return}
+    var ER=function(e){gwant=false;var c=(e&&e.code||"").replace("auth/","");var m={"invalid-credential":cl("ईमेल या पासवर्ड ग़लत है","Wrong email or password"),"wrong-password":cl("पासवर्ड ग़लत है","Wrong password"),"user-not-found":cl("यह अकाउंट नहीं मिला। पहले नया अकाउंट बनाएँ","No account. Create one first"),"email-already-in-use":cl("यह ईमेल पहले से है। लॉगिन करें","Email already used. Login instead"),"weak-password":cl("पासवर्ड कम से कम 6 अक्षर का रखें","Password needs 6+ characters"),"invalid-email":cl("सही ईमेल लिखें","Enter a valid email"),"operation-not-allowed":cl("ईमेल लॉगिन अभी चालू नहीं है","Email login is not enabled"),"too-many-requests":cl("बहुत कोशिशें, थोड़ी देर बाद करें","Too many tries, wait a bit")}[c];toast(m||cl("नहीं हो पाया","Failed")+" ("+c+")")};
+    if(a==="ereset"){window.FB.reset(em).then(function(){toast(cl("पासवर्ड रीसेट का लिंक ईमेल पर भेजा","Reset link sent to your email"))}).catch(ER);return}
+    if(pw.length<6){toast(cl("पासवर्ड कम से कम 6 अक्षर का रखें","Password needs 6+ characters"));return}
+    gwant=!S;(a==="esign"?window.FB.emailUp(em,pw):window.FB.emailIn(em,pw)).catch(ER);return}
   if(a==="gsign"){if(!window.FB){toast(cl("इंटरनेट चालू करें","Turn on internet"));return}gwant=!S;window.FB.sign().catch(function(e){gwant=false;toast(cl("लॉगिन नहीं हुआ","Login failed")+" ("+((e&&e.code||"").replace("auth/",""))+")")})}
   else if(a==="gsync"){if(!CU)return;S._ts=Date.now();window.FB.push(CU.uid,S).then(function(){toast(cl("क्लाउड में सेव हो गया","Saved to cloud"))}).catch(function(){toast(cl("सेव नहीं हुआ","Save failed"))})}
   else if(a==="gout"){window.FB.out()}
@@ -282,7 +290,7 @@ setInterval(tick,1000);
 function gate(){
   if(!ls("ss_lang")){app.innerHTML='<div class="gate">'+FULL+'<div class="card"><h2>Language / भाषा</h2>'+langGrid(lang,"pick")+'</div>'+SWIFT+'</div>';return}
   window.__ss.kind="school";
-  app.innerHTML='<div class="gate">'+FULL+'<p style="text-align:center;margin:0;color:var(--mut)">'+esc(t("tagline"))+'</p><div class="card"><h2>'+esc(t("login"))+'</h2><div class="row"><div class="grow"><input id="g_name" placeholder="'+esc(t("name"))+'" autocomplete="name"></div><div class="grow"><input id="g_mob" inputmode="numeric" maxlength="10" placeholder="'+esc(t("mobile"))+'" autocomplete="tel"></div></div><button style="width:100%;margin-top:12px" data-a="login">'+esc(t("login"))+'</button><button class="ghost" style="width:100%;margin-top:10px" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button></div>'+SWIFT+'</div>';
+  app.innerHTML='<div class="gate">'+FULL+'<p style="text-align:center;margin:0;color:var(--mut)">'+esc(t("tagline"))+'</p><div class="card"><h2>'+esc(t("login"))+'</h2><input id="g_em" type="email" autocomplete="email" placeholder="'+esc(cl("ईमेल","Email"))+'"><input id="g_pw" type="password" autocomplete="current-password" placeholder="'+esc(cl("पासवर्ड (कम से कम 6 अक्षर)","Password (6+ characters)"))+'" style="margin-top:8px"><button style="width:100%;margin-top:12px" data-a="elogin">'+esc(t("login"))+'</button><div class="row" style="margin-top:8px"><button class="ghost grow" data-a="esign">'+esc(cl("नया अकाउंट बनाएँ","Create account"))+'</button><button class="ghost grow" data-a="ereset">'+esc(cl("पासवर्ड भूल गए?","Forgot password?"))+'</button></div><p style="text-align:center;margin:12px 0;color:var(--mut)">'+esc(cl("या","or"))+'</p><button class="ghost" style="width:100%" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button></div>'+SWIFT+'</div>';
 }
 function setup(){
   if(!W)W={kind:S.kind||"school",cls:S.cls||"10",stream:S.stream||"science",medium:S.medium||lang,course:S.course||"BA"};
@@ -373,7 +381,7 @@ app.addEventListener("click",function(ev){
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 try{
 var app=initializeApp({apiKey:"AIzaSyByMd1eHq_S0F3Np7qY0QvW2ptVQvZEsnc",authDomain:"student-saathi-755d7.firebaseapp.com",projectId:"student-saathi-755d7",storageBucket:"student-saathi-755d7.firebasestorage.app",messagingSenderId:"1007959640156",appId:"1:1007959640156:web:4c63cd7319d0c0f5b6be99"});
@@ -381,6 +389,9 @@ var auth=getAuth(app),db=getFirestore(app);
 window.FB={
  sign:function(){return signInWithPopup(auth,new GoogleAuthProvider())},
  out:function(){return signOut(auth)},
+ emailIn:function(e,p){return signInWithEmailAndPassword(auth,e,p)},
+ emailUp:function(e,p){return createUserWithEmailAndPassword(auth,e,p)},
+ reset:function(e){return sendPasswordResetEmail(auth,e)},
  push:function(uid,S){return setDoc(doc(db,"users",uid),{data:JSON.stringify(S),ts:S._ts||Date.now()})},
  pull:function(uid){return getDoc(doc(db,"users",uid)).then(function(r){if(!r.exists())return null;var d=JSON.parse(r.data().data);d._ts=d._ts||r.data().ts||0;return d})}
 };
