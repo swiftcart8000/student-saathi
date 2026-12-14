@@ -120,7 +120,8 @@ for(var k in T2)T[k]=T[k].concat(T2[k]);
 var S=null,lang="hi",tab="home",sub="tt",toastT=null;
 var app=document.getElementById("app");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function t(k){var i=KEYS.indexOf(k),a=T[lang]||T.en;return a[i]||T.en[i]||k}
+var EX={notes:{hi:"नोट्स",en:"Notes"}};
+function t(k){if(EX[k])return EX[k][lang]||EX[k].en;var i=KEYS.indexOf(k),a=T[lang]||T.en;return a[i]||T.en[i]||k}
 function loc(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANGS[i][2];return"hi-IN"}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -151,7 +152,7 @@ function icon(n){var p={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',study:'
 var LOGO='<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#FF7A00"/><path d="M8 17l12-6 12 6-12 6z" fill="#fff"/><path d="M13 21v5c3 3 11 3 14 0v-5l-7 3.5z" fill="#fff" opacity=".9"/></svg>';
 var SWIFT='<div class="swift"><small>POWERED BY</small><b><i>SWIFT</i><em>CART</em></b></div>';
 function langGrid(cur,act){return'<div class="langs">'+LANGS.map(function(l){return'<button class="'+(l[0]===cur?"on":"")+'" data-a="'+act+'" data-v="'+l[0]+'">'+l[1]+'</button>'}).join("")+'</div>'}
-function head(){return'<header class="top"><div class="brand">'+LOGO+'<div><b>STUDENT SAATHI</b><small>'+esc(t("tagline"))+'</small></div></div>'+(S?'<div class="hello"><span>'+esc(t("hello"))+', '+esc(S.name||"")+'</span><span>'+esc(fd(today()))+'</span></div>':"")+'</header>'}
+function head(){return'<header class="top"><div class="brand">'+LOGO+'<div><b>STUDENT SAATHI</b><small>'+esc(t("tagline"))+'</small></div></div>'+(S?'<div class="hello"><span style="display:flex;align-items:center;gap:8px">'+(S.photo?'<img src="'+S.photo+'" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">':'')+esc(t("hello"))+', '+esc(S.name||"")+'</span><span>'+esc(fd(today()))+'</span></div>':"")+'</header>'}
 function gate(){
   if(!ls("ss_lang")){app.innerHTML='<div class="gate">'+head()+'<div class="card"><h2>Language / भाषा</h2>'+langGrid(lang,"pick")+'</div>'+SWIFT+'</div>';return}
   app.innerHTML='<div class="gate">'+head()+'<div class="card"><h2>'+esc(t("login"))+'</h2><div class="row"><div class="grow"><input id="g_name" placeholder="'+esc(t("name"))+'" autocomplete="name"></div><div class="grow"><input id="g_mob" inputmode="numeric" maxlength="10" placeholder="'+esc(t("mobile"))+'" autocomplete="tel"></div></div><div class="seg" style="margin-top:10px"><button class="on" data-a="gk" data-v="school">'+esc(t("school"))+'</button><button data-a="gk" data-v="college">'+esc(t("college"))+'</button></div><button style="width:100%;margin-top:12px" data-a="login">'+esc(t("login"))+'</button><button class="ghost" style="width:100%;margin-top:10px" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button></div>'+SWIFT+'</div>';
@@ -180,7 +181,7 @@ function vHomeOld(){
   return h;
 }
 function subs(){var a=["tt",S.kind==="school"?"hw":"as","ex"];if(S.kind==="college")a.push("att");a.push("fee");return a}
-var SUBK={tt:"timetable",hw:"homework",as:"assignment",ex:"exam",att:"attend",fee:"fee"};
+var SUBK={notes:"notes",tt:"timetable",hw:"homework",as:"assignment",ex:"exam",att:"attend",fee:"fee"};
 function vStudyOld(){
   var ss=subs();if(ss.indexOf(sub)<0)sub=ss[0];
   var h='<div class="seg">'+ss.map(function(k){return'<button class="'+(k===sub?"on":"")+'" data-a="sub" data-v="'+k+'">'+esc(t(SUBK[k]))+'</button>'}).join("")+'</div><div class="card">';
@@ -190,14 +191,14 @@ function vStudyOld(){
     return h+'</div>';
   }
   var ty=sub;h+='<h2>'+esc(t(SUBK[sub]))+'</h2><div class="row">';
-  if(ty==="tt")h+='<div class="grow"><select id="s_day">'+[1,2,3,4,5,6,0].map(function(d){return'<option value="'+d+'">'+esc(wd(d))+'</option>'}).join("")+'</select></div><div class="grow"><input id="s_time" type="time"></div><div class="grow"><input id="s_title" placeholder="'+esc(t("subject"))+'"></div>';
+  if(ty==="tt")h+='<div class="grow"><input id="s_title" list="s_sl" placeholder="'+esc(t("subject"))+'"><datalist id="s_sl">'+(S.subs||[]).map(function(id){return'<option value="'+esc(sn(id))+'">'}).join("")+'</datalist></div><div class="row" style="margin-top:8px"><div class="grow"><small>'+esc(t("date"))+'</small><input id="s_date" type="date" value="'+today()+'"></div></div><div class="row" style="margin-top:8px"><div class="grow"><small>'+esc(cl("कब से","From"))+'</small><input id="s_time" type="time"></div><div class="grow"><small>'+esc(cl("कब तक","To"))+'</small><input id="s_time2" type="time"></div></div><div style="width:100%;margin-top:8px"></div>';
   else h+='<div class="grow"><input id="s_title" placeholder="'+esc(t("title"))+'"></div><div class="grow"><input id="s_date" type="date" value="'+today()+'"></div>';
   h+='<button data-a="additem">'+esc(t("add"))+'</button></div>';
   var L=S.items.filter(function(i){return i.type===ty});
-  L.sort(function(a,b){return ty==="tt"?((a.day+6)%7-(b.day+6)%7||(a.time<b.time?-1:1)):(a.date<b.date?-1:1)});
+  L.sort(function(a,b){return ty==="tt"?(((a.date||"")<(b.date||"")?-1:(a.date||"")>(b.date||"")?1:0)||((a.time||"")<(b.time||"")?-1:1)):(a.date<b.date?-1:1)});
   h+=L.length?'<ul class="list">'+L.map(function(i){
     var chk=(ty==="hw"||ty==="as")?'<input type="checkbox" data-a="chk" data-v="'+i.id+'" aria-label="'+esc(t("done"))+'"'+(i.done?" checked":"")+'>':"";
-    var meta=ty==="tt"?esc(wd(i.day))+" · "+esc(i.time||""):esc(fd(i.date));
+    var meta=ty==="tt"?esc(wd(i.day))+(i.date?", "+esc(fd(i.date)):"")+" · "+esc(t12(i.time))+(i.time2?" – "+esc(t12(i.time2)):""):esc(fd(i.date));
     var pill=(ty==="ex"||ty==="fee")&&days(i.date)>=0?'<span class="pill">'+num(days(i.date))+'</span>':"";
     return'<li class="'+(i.done?"done":"")+'">'+chk+'<div class="t"><b>'+esc(i.title)+'</b><small>'+meta+'</small></div>'+pill+'<button class="x" data-a="del" data-v="item:'+i.id+'">×</button></li>'}).join("")+'</ul>':'<p class="empty">'+esc(t("noItems"))+'</p>';
   return h+'</div>';
@@ -241,6 +242,10 @@ app.addEventListener("click",function(ev){
     if(a==="ereset"){window.FB.reset(em).then(function(){toast(cl("पासवर्ड रीसेट का लिंक ईमेल पर भेजा","Reset link sent to your email"))}).catch(ER);return}
     if(pw.length<6){toast(cl("पासवर्ड कम से कम 6 अक्षर का रखें","Password needs 6+ characters"));return}
     gwant=!S;(a==="esign"?window.FB.emailUp(em,pw):window.FB.emailIn(em,pw)).catch(ER);return}
+  if(a==="addnote"){var nb=v("n_body").trim(),nt=v("n_title").trim();if(!nb&&!nt){toast(cl("नोट लिखें","Write a note"));return}S.notes.push({id:uid(),sub:v("n_sub")||"_",title:nt,body:nb,date:today()});save();go();return}
+  if(a==="addmat"){var u=v("m_url").trim();if(!u){toast(cl("लिंक लिखें","Enter a link"));return}if(!/^https?:\/\//i.test(u))u="https://"+u;S.mat.push({id:uid(),sub:v("m_sub")||"_",title:v("m_title").trim(),url:u,date:today()});save();go();return}
+  if(a==="savepro"){S.school=v("p_school").trim();S.addr=v("p_addr").trim();S.name=v("p_name2").trim()||S.name;save();toast(cl("सेव हो गया","Saved"));go();return}
+  if(a==="rmphoto"){S.photo="";save();go();return}
   if(a==="wipe1"){wipeAsk=true;go();return}
   if(a==="wipe0"){wipeAsk=false;go();return}
   if(a==="wipe2"){
@@ -259,7 +264,7 @@ app.addEventListener("click",function(ev){
   else if(a==="login"){var m=v("g_mob").replace(/\D/g,"");if(m.length!==10){toast(t("mobile")+" (10)");return}S=load(m);if(!S.name)S.name=v("g_name");S.kind=window.__ss.kind||S.kind;ls("ss_last",m);save();go()}
   else if(a==="tab"){tab=x;go();window.scrollTo(0,0)}
   else if(a==="sub"){sub=x;go()}
-  else if(a==="additem"){var ti=v("s_title");if(!ti)return;var it={id:uid(),type:sub,title:ti,done:false};if(sub==="tt"){it.day=+v("s_day");it.time=v("s_time")}else{it.date=v("s_date")||today()}S.items.push(it);save();go()}
+  else if(a==="additem"){var ti=v("s_title");if(!ti)return;var it={id:uid(),type:sub,title:ti,done:false};if(sub==="tt"){var dd=v("s_date")||today();it.date=dd;it.day=new Date(dd+"T00:00").getDay();it.time=v("s_time");it.time2=v("s_time2")}else{it.date=v("s_date")||today()}S.items.push(it);save();go()}
   else if(a==="chk"){S.items.forEach(function(i){if(i.id===x)i.done=b.checked});save();go()}
   else if(a==="addatt"){var s=v("s_sub");if(!s)return;S.att.push({id:uid(),sub:s,a:+v("s_a")||0,h:+v("s_h")||0});save();go()}
   else if(a==="del"){var p=x.split(":"),k=p[0]==="item"?"items":p[0];S[k]=S[k].filter(function(i){return i.id!==p[1]});save();go()}
@@ -284,7 +289,9 @@ sub="track";SUBK.track="studyToday";SUBK.goal="studyGoal";
 (function(){var st=document.createElement("style");st.textContent=".ring{--p:0;width:78px;height:78px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none;position:relative}.ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--card)}.ring b{position:relative;font-size:16px}.wk{position:relative;display:flex;gap:6px;align-items:flex-end;height:112px;margin-top:8px}.wc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}.wb{width:100%;border-radius:6px 6px 0 0;min-height:2px}.wc small{height:18px;color:var(--mut);font-size:11px}.gl{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.6}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chip{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}button.chip{background:var(--card);color:var(--fg);min-height:34px;font-weight:500;padding:0 12px}";document.head.appendChild(st)})();
 function sn(id){var s=SUBJ[id];if(s)return lang==="hi"?s[1]:s[0];if(id.indexOf("L:")===0){var c=id.slice(2);for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===c)return LANGS[i][1]}return id}
 function lab(id){return id==="_"?t("study"):sn(id)}
-function ens(){S.subs=S.subs||[];S.logs=S.logs||[];S.todo=S.todo||[];S.dg=S.dg||120;S.sg=S.sg||{title:"",pct:0,date:""};if(S.rw==null)S.rw=5;S.claimed=S.claimed||[]}
+function hm(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60;return((h?h+" "+cl("घंटे","hr")+" ":"")+(r||!h?r+" "+cl("मिनट","min"):"")).trim()}
+function t12(x){if(!x)return"";var p=x.split(":"),h=+p[0],a=h>=12?"PM":"AM";h=h%12||12;return h+":"+p[1]+" "+a}
+function ens(){S.notes=S.notes||[];S.mat=S.mat||[];S.subs=S.subs||[];S.logs=S.logs||[];S.todo=S.todo||[];S.dg=S.dg||120;S.sg=S.sg||{title:"",pct:0,date:""};if(S.rw==null)S.rw=5;S.claimed=S.claimed||[]}
 function defSubs(){var c=+S.cls,a;if(S.kind==="college")return[];
   if(c<=5)a=["ENG","HIN","MAT","EVS","GK"];else if(c<=8)a=["ENG","HIN","MAT","SCI","SST","SAN","CS"];else if(c<=10)a=["ENG","HIN","MAT","SCI","SST","CS"];
   else if(S.stream==="commerce")a=["ENG","ACC","BST","ECO","MAT","PE"];else if(S.stream==="arts")a=["ENG","HIN","HIS","POL","GEO","ECO"];else a=["ENG","PHY","CHE","MAT","BIO","CS","PE"];
@@ -318,21 +325,35 @@ function shell(){
   app.innerHTML=head()+'<main id="view"></main><nav class="tabs">'+tabs.map(function(k){return'<button class="'+(k===tab?"on":"")+'" data-a="tab" data-v="'+k+'">'+icon(k)+'<span>'+esc(t(k))+'</span></button>'}).join("")+'</nav>';
   document.getElementById("view").innerHTML=({home:vHome,study:vStudy,money:vMoney,save:vSave,me:vMe})[tab]()+SWIFT;tick();
 }
-function subs(){var a=["track","tt",S.kind==="school"?"hw":"as","ex"];if(S.kind==="college")a.push("att");a.push("fee","goal");return a}
+function subs(){var a=["track","tt",S.kind==="school"?"hw":"as","ex","notes"];if(S.kind==="college")a.push("att");a.push("fee","goal");return a}
 function segH(ss){return'<div class="seg">'+ss.map(function(k){return'<button class="'+(k===sub?"on":"")+'" data-a="sub" data-v="'+k+'">'+esc(t(SUBK[k]))+'</button>'}).join("")+'</div>'}
 function ringCard(){var m=minsOn(today()),p=S.dg>0?Math.min(100,Math.round(m/S.dg*100)):0;
-  return'<div class="card row" style="gap:14px;flex-wrap:nowrap"><div class="ring" style="--p:'+p+'"><b>'+p+'%</b></div><div class="grow"><h3 style="margin:0 0 4px">'+esc(t("studyToday"))+'</h3><span class="big">'+num(m)+'</span> / '+num(S.dg)+' '+esc(t("minutes"))+'<br><b class="ok">'+num(streak())+'</b> '+esc(t("streak"))+'</div></div>'}
+  return'<div class="card row" style="gap:14px;flex-wrap:nowrap"><div class="ring" style="--p:'+p+'"><b>'+p+'%</b></div><div class="grow"><h3 style="margin:0 0 4px">'+esc(t("studyToday"))+'</h3><span class="big">'+esc(hm(m))+'</span> / '+esc(hm(S.dg))+'<br><b class="ok">'+num(streak())+'</b> '+esc(t("streak"))+'</div></div>'}
 function vHome(){ens();return ringCard()+vHomeOld()}
+var nf="";
+function vNotes(){
+  var o='<option value="_">'+esc(cl("सामान्य","General"))+'</option>'+S.subs.map(function(id){return'<option value="'+esc(id)+'">'+esc(sn(id))+'</option>'}).join("");
+  var fo='<option value="">'+esc(cl("सभी विषय","All subjects"))+'</option>'+o.replace(/ value="_">[^<]*/,' value="_">'+esc(cl("सामान्य","General")));
+  fo=fo.replace('value="'+esc(nf)+'"','value="'+esc(nf)+'" selected');
+  var h='<div class="card"><h2>'+esc(cl("नया नोट","New note"))+'</h2><select id="n_sub">'+o+'</select><input id="n_title" placeholder="'+esc(t("title"))+'" style="margin-top:8px"><textarea id="n_body" rows="4" placeholder="'+esc(cl("यहाँ नोट लिखें","Write your note here"))+'" style="margin-top:8px;width:100%"></textarea><button style="width:100%;margin-top:8px" data-a="addnote">'+esc(t("add"))+'</button></div>';
+  h+='<div class="card"><h2>'+esc(cl("पढ़ाई की सामग्री (लिंक)","Study material (links)"))+'</h2><p style="margin:0 0 8px;color:var(--mut)">'+esc(cl("Google Drive, YouTube या किसी वेबसाइट का लिंक जोड़ें।","Add a Google Drive, YouTube or website link."))+'</p><select id="m_sub">'+o+'</select><input id="m_title" placeholder="'+esc(t("title"))+'" style="margin-top:8px"><input id="m_url" type="url" inputmode="url" placeholder="https://" style="margin-top:8px"><button style="width:100%;margin-top:8px" data-a="addmat">'+esc(t("add"))+'</button></div>';
+  h+='<div class="card"><div class="row"><div class="grow"><select id="n_f" data-a="nfilter">'+fo+'</select></div></div>';
+  var N=S.notes.filter(function(n){return!nf||n.sub===nf}).slice().reverse(),M=S.mat.filter(function(n){return!nf||n.sub===nf}).slice().reverse();
+  if(!N.length&&!M.length)h+='<p class="empty">'+esc(t("noItems"))+'</p>';
+  if(N.length)h+='<h3 style="margin:12px 0 4px">'+esc(t("notes"))+'</h3><ul class="list">'+N.map(function(n){return'<li><div class="t"><b>'+esc(n.title||lab(n.sub))+'</b><small>'+esc(lab(n.sub))+' · '+esc(fd(n.date))+'</small><div style="white-space:pre-wrap;margin-top:4px">'+esc(n.body)+'</div></div><button class="x" data-a="del" data-v="notes:'+n.id+'">×</button></li>'}).join("")+'</ul>';
+  if(M.length)h+='<h3 style="margin:12px 0 4px">'+esc(cl("सामग्री","Material"))+'</h3><ul class="list">'+M.map(function(n){return'<li><div class="t"><b>'+esc(n.title||n.url)+'</b><small>'+esc(lab(n.sub))+' · '+esc(fd(n.date))+'</small><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">'+esc(cl("खोलें","Open"))+'</a></div><button class="x" data-a="del" data-v="mat:'+n.id+'">×</button></li>'}).join("")+'</ul>';
+  return h+'</div>';
+}
 function vStudy(){ens();var ss=subs();if(ss.indexOf(sub)<0)sub=ss[0];
-  if(sub==="track")return segH(ss)+vTrack();if(sub==="goal")return segH(ss)+vGoal();return vStudyOld()}
+  if(sub==="track")return segH(ss)+vTrack();if(sub==="goal")return segH(ss)+vGoal();if(sub==="notes")return segH(ss)+vNotes();return vStudyOld()}
 function vTrack(){
   var td=today(),m=minsOn(td),p=S.dg>0?Math.min(100,Math.round(m/S.dg*100)):0,i,d;
   var o='<option value="_">'+esc(t("study"))+'</option>'+S.subs.map(function(id){return'<option value="'+esc(id)+'">'+esc(sn(id))+'</option>'}).join("");
-  var h='<div class="card"><h2>'+esc(t("dailyGoal"))+'</h2><div class="row"><div class="grow"><input id="t_dg" type="number" min="10" step="5" inputmode="numeric" value="'+S.dg+'"></div><span>'+esc(t("minutes"))+'</span><button data-a="setdg">'+esc(t("add"))+'</button></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="row" style="justify-content:space-between"><span>'+num(m)+' / '+num(S.dg)+' '+esc(t("minutes"))+'</span><b class="ok">'+num(streak())+' '+esc(t("streak"))+'</b></div>';
+  var h='<div class="card"><h2>'+esc(t("dailyGoal"))+'</h2><div class="row"><div class="grow"><input id="t_dgh" type="number" min="0" max="16" inputmode="numeric" value="'+Math.floor(S.dg/60)+'" aria-label="hours"></div><span>'+esc(cl("घंटे","hr"))+'</span><div class="grow"><input id="t_dgm" type="number" min="0" max="59" inputmode="numeric" value="'+(S.dg%60)+'" aria-label="minutes"></div><span>'+esc(t("minutes"))+'</span><button data-a="setdg">'+esc(t("add"))+'</button></div><div class="bar"><i style="width:'+p+'%"></i></div><div class="row" style="justify-content:space-between"><span>'+esc(hm(m))+' / '+esc(hm(S.dg))+'</span><b class="ok">'+num(streak())+' '+esc(t("streak"))+'</b></div>';
   if(m>=S.dg&&S.dg>0){h+='<p class="ok" style="margin:8px 0 0"><b>'+esc(t("goalDone"))+'</b></p>';if(S.rw>0&&S.claimed.indexOf(td)<0)h+='<button style="width:100%;margin-top:8px" data-a="claim">'+esc(t("claim"))+' ('+rs(S.rw)+')</button>'}
   h+='</div><div class="card"><h2>'+esc(t("studyToday"))+'</h2>';
   if(S.timer)h+='<div class="big" id="tmr">00:00</div><p style="margin:4px 0 10px;color:var(--mut)">'+esc(lab(S.timer.sub))+'</p><button style="width:100%" data-a="tstop">'+esc(t("stop"))+'</button>';
-  else h+='<div class="row"><div class="grow"><select id="t_sub">'+o+'</select></div><button data-a="tstart">'+esc(t("start"))+'</button></div><div class="row" style="margin-top:8px"><div class="grow"><input id="t_min" type="number" min="1" inputmode="numeric" placeholder="'+esc(t("minutes"))+'"></div><button class="ghost" data-a="tman">'+esc(t("add"))+'</button></div>';
+  else h+='<div class="row"><div class="grow"><select id="t_sub">'+o+'</select></div><button data-a="tstart">'+esc(t("start"))+'</button></div><div class="row" style="margin-top:8px"><div class="grow"><input id="t_h" type="number" min="0" max="16" inputmode="numeric" placeholder="'+esc(cl("घंटे","hours"))+'"></div><div class="grow"><input id="t_min" type="number" min="0" max="59" inputmode="numeric" placeholder="'+esc(t("minutes"))+'"></div><button class="ghost" data-a="tman">'+esc(t("add"))+'</button></div>';
   h+='</div>';
   var ds=[];for(i=6;i>=0;i--){d=addDays(-i);ds.push([d,minsOn(d)])}
   var mx=Math.max(S.dg,1);ds.forEach(function(x){if(x[1]>mx)mx=x[1]});
@@ -358,7 +379,7 @@ function vGoal(){
 function vMe(){
   var s=S.kind==="school"?t("class")+" "+S.cls+(+S.cls>=11?" · "+t(S.stream):""):S.course||"";
   var med="";for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===S.medium)med=LANGS[i][1];
-  var o=vMeOld().replace(/<div class="seg" style="margin-top:10px">[\s\S]*?<\/div>/,"");
+  var o=vMeOld().replace(/<div class="seg" style="margin-top:10px">[\s\S]*?<\/div>/,"");o=o.replace(/<div class="card"><h2>[^<]*<\/h2><div class="row"><div class="grow"><input id="p_name"[\s\S]*?<\/p><\/div>/,"");
   var dz='<div class="card" style="border:1px solid #d93025"><h3 style="color:#d93025">'+esc(cl("डेटा हमेशा के लिए मिटाएँ","Delete my data forever"))+'</h3>';
   if(!wipeAsk)dz+='<p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("आपका अकाउंट और सारा डेटा (पढ़ाई, पैसे, बचत) हमेशा के लिए मिट जाएगा। इसे वापस नहीं लाया जा सकता।","Your account and all data will be erased forever. This cannot be undone."))+'</p><button class="ghost" style="width:100%;color:#d93025" data-a="wipe1">'+esc(cl("मेरा डेटा मिटाएँ","Delete my data"))+'</button>';
   else dz+='<p style="margin:0 0 10px;font-weight:600">'+esc(cl("क्या आप पक्का मिटाना चाहते हैं?","Are you sure?"))+'</p>'+((CU&&window.FB&&window.FB.prov()==="password")?'<input id="w_pw" type="password" autocomplete="current-password" placeholder="'+esc(cl("पुष्टि के लिए अपना पासवर्ड लिखें","Enter your password to confirm"))+'" style="margin-bottom:10px">':'')+'<div class="row"><button class="grow" style="background:#d93025" data-a="wipe2">'+esc(cl("हाँ, हमेशा के लिए मिटाएँ","Yes, delete forever"))+'</button><button class="ghost grow" data-a="wipe0">'+esc(cl("रद्द करें","Cancel"))+'</button></div>';
@@ -368,19 +389,23 @@ function vMe(){
   else if(!CU)cc+='<p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("Google से जुड़ें। फ़ोन बदलने पर भी आपका डेटा वापस मिलेगा।","Sign in with Google. Your data comes back even on a new phone."))+'</p><button style="width:100%" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button>';
   else cc+='<p style="margin:0 0 10px">'+esc(CU.email||"")+'</p><div class="row"><button class="grow" data-a="gsync">'+esc(cl("अभी सेव करें","Save now"))+'</button><button class="ghost grow" data-a="gout">'+esc(cl("Google हटाएँ","Disconnect"))+'</button></div>';
   cc+='</div>';
-  return'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
+  var pc='<div class="card"><h2>'+esc(cl("मेरी जानकारी","My details"))+'</h2><div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="width:72px;height:72px;border-radius:50%;background:var(--bg2,#e8ecf5);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center">'+(S.photo?'<img src="'+S.photo+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b style="font-size:28px">'+esc((S.name||"?").charAt(0).toUpperCase())+'</b>')+'</div><div class="grow"><label class="ghost" style="display:inline-block;padding:8px 12px;border-radius:10px;cursor:pointer">'+esc(cl("फ़ोटो चुनें","Choose photo"))+'<input id="p_photo" type="file" accept="image/*" style="display:none"></label>'+(S.photo?' <button class="ghost" data-a="rmphoto">×</button>':'')+'</div></div><input id="p_name2" value="'+esc(S.name||"")+'" placeholder="'+esc(t("name"))+'" style="margin-top:12px"><input id="p_school" value="'+esc(S.school||"")+'" placeholder="'+esc(S.kind==="school"?cl("स्कूल का नाम","School name"):cl("कॉलेज का नाम","College name"))+'" style="margin-top:8px"><textarea id="p_addr" rows="2" placeholder="'+esc(cl("पता","Address"))+'" style="margin-top:8px;width:100%">'+esc(S.addr||"")+'</textarea><button style="width:100%;margin-top:8px" data-a="savepro">'+esc(cl("सेव करें","Save"))+'</button></div>';
+  return pc+'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
 }
-app.addEventListener("change",function(ev){var k=ev.target.getAttribute&&ev.target.getAttribute("data-w");if(k&&W){W[k]=ev.target.value;go()}});
+app.addEventListener("change",function(ev){var el=ev.target;
+  if(el.id==="n_f"){nf=el.value;go();return}
+  if(el.id==="p_photo"&&el.files&&el.files[0]&&S){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),z=160,m=Math.min(im.width,im.height),cx=c.getContext("2d");c.width=c.height=z;cx.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S.photo=c.toDataURL("image/jpeg",0.72);save();go()};im.onerror=function(){toast("Photo?")};im.src=rd.result};rd.readAsDataURL(el.files[0]);return}
+  var k=ev.target.getAttribute&&ev.target.getAttribute("data-w");if(k&&W){W[k]=ev.target.value;go()}});
 app.addEventListener("click",function(ev){
   var b=ev.target.closest("[data-a]");if(!b||!S)return;var a=b.getAttribute("data-a"),x=b.getAttribute("data-v");
   if(a==="s_kind"){W=W||{};W.kind=x;go()}
   else if(a==="s_done"){var w=W;S.kind=w.kind;S.medium=w.medium;if(w.kind==="school"){S.cls=w.cls;S.stream=w.stream;S.course=""}else{S.course=w.course;S.cls=""}
     var cu=(S.subs||[]).filter(function(id){return!SUBJ[id]&&id.indexOf("L:")!==0});S.subs=defSubs().concat(cu);S.setup=true;editing=false;W=null;sub="track";tab="home";save();go()}
   else if(a==="resetup"){editing=true;W=null;go()}
-  else if(a==="setdg"){S.dg=Math.max(10,+v("t_dg")||120);save();go()}
+  else if(a==="setdg"){S.dg=Math.max(10,Math.min(960,(+v("t_dgh")||0)*60+(+v("t_dgm")||0)))||120;save();go()}
   else if(a==="tstart"){S.timer={sub:v("t_sub")||"_",start:Date.now()};save();go()}
   else if(a==="tstop"&&S.timer){S.logs.push({id:uid(),sub:S.timer.sub,min:Math.max(1,Math.round((Date.now()-S.timer.start)/60000)),date:today()});S.timer=null;save();go()}
-  else if(a==="tman"){var mm=+v("t_min");if(!(mm>0))return;S.logs.push({id:uid(),sub:v("t_sub")||"_",min:Math.round(mm),date:today()});save();go()}
+  else if(a==="tman"){var mm=(+v("t_h")||0)*60+(+v("t_min")||0);if(!(mm>0))return;S.logs.push({id:uid(),sub:v("t_sub")||"_",min:Math.round(mm),date:today()});save();go()}
   else if(a==="addtodo"){var ti=v("t_todo");if(!ti)return;S.todo.push({id:uid(),title:ti,date:today(),done:false});save();go()}
   else if(a==="tchk"){S.todo.forEach(function(i){if(i.id===x)i.done=b.checked});save();go()}
   else if(a==="addsub"){var nm=v("t_newsub");if(!nm||S.subs.indexOf(nm)>=0)return;S.subs.push(nm);save();go()}
