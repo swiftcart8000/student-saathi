@@ -246,6 +246,11 @@ app.addEventListener("click",function(ev){
   if(a==="addmat"){var u=v("m_url").trim();if(!u){toast(cl("लिंक लिखें","Enter a link"));return}if(!/^https?:\/\//i.test(u))u="https://"+u;S.mat.push({id:uid(),sub:v("m_sub")||"_",title:v("m_title").trim(),url:u,date:today()});save();go();return}
   if(a==="savepro"){S.school=v("p_school").trim();S.addr=v("p_addr").trim();S.name=v("p_name2").trim()||S.name;save();toast(cl("सेव हो गया","Saved"));go();return}
   if(a==="rmphoto"){S.photo="";save();go();return}
+  if(a==="shareapp"){var tx=cl("Student Saathi: पढ़ाई का टाइमटेबल, होमवर्क, खर्च और बचत एक ही ऐप में। मुफ़्त है!","Student Saathi: study timetable, homework, expenses and savings in one free app!");
+    if(navigator.share){navigator.share({title:"Student Saathi",text:tx,url:APPURL}).catch(function(){})}
+    else{var done=function(){toast(cl("लिंक कॉपी हो गया","Link copied"))};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx+" "+APPURL).then(done,function(){prompt("",APPURL)});else prompt("",APPURL)}
+    return}
   if(a==="wipe1"){wipeAsk=true;go();return}
   if(a==="wipe0"){wipeAsk=false;go();return}
   if(a==="wipe2"){
@@ -329,7 +334,9 @@ function subs(){var a=["track","tt",S.kind==="school"?"hw":"as","ex","notes"];if
 function segH(ss){return'<div class="seg">'+ss.map(function(k){return'<button class="'+(k===sub?"on":"")+'" data-a="sub" data-v="'+k+'">'+esc(t(SUBK[k]))+'</button>'}).join("")+'</div>'}
 function ringCard(){var m=minsOn(today()),p=S.dg>0?Math.min(100,Math.round(m/S.dg*100)):0;
   return'<div class="card row" style="gap:14px;flex-wrap:nowrap"><div class="ring" style="--p:'+p+'"><b>'+p+'%</b></div><div class="grow"><h3 style="margin:0 0 4px">'+esc(t("studyToday"))+'</h3><span class="big">'+esc(hm(m))+'</span> / '+esc(hm(S.dg))+'<br><b class="ok">'+num(streak())+'</b> '+esc(t("streak"))+'</div></div>'}
-function vHome(){ens();return ringCard()+vHomeOld()}
+var APPURL="https://swiftcart8000.github.io/student-saathi/";
+function shareCard(){return '<div class="card"><h3>'+esc(cl("दोस्तों को बताएँ","Tell your friends"))+'</h3><p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("Student Saathi दोस्तों को भेजें, मिलकर पढ़ाई करें।","Send Student Saathi to friends and study together."))+'</p><button style="width:100%" data-a="shareapp">'+esc(cl("ऐप शेयर करें","Share app"))+'</button></div>'}
+function vHome(){ens();return ringCard()+vHomeOld()+shareCard()}
 var nf="";
 function vNotes(){
   var o='<option value="_">'+esc(cl("सामान्य","General"))+'</option>'+S.subs.map(function(id){return'<option value="'+esc(id)+'">'+esc(sn(id))+'</option>'}).join("");
@@ -390,7 +397,7 @@ function vMe(){
   else cc+='<p style="margin:0 0 10px">'+esc(CU.email||"")+'</p><div class="row"><button class="grow" data-a="gsync">'+esc(cl("अभी सेव करें","Save now"))+'</button><button class="ghost grow" data-a="gout">'+esc(cl("Google हटाएँ","Disconnect"))+'</button></div>';
   cc+='</div>';
   var pc='<div class="card"><h2>'+esc(cl("मेरी जानकारी","My details"))+'</h2><div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="width:72px;height:72px;border-radius:50%;background:var(--bg2,#e8ecf5);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center">'+(S.photo?'<img src="'+S.photo+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b style="font-size:28px">'+esc((S.name||"?").charAt(0).toUpperCase())+'</b>')+'</div><div class="grow"><label class="ghost" style="display:inline-block;padding:8px 12px;border-radius:10px;cursor:pointer">'+esc(cl("फ़ोटो चुनें","Choose photo"))+'<input id="p_photo" type="file" accept="image/*" style="display:none"></label>'+(S.photo?' <button class="ghost" data-a="rmphoto">×</button>':'')+'</div></div><input id="p_name2" value="'+esc(S.name||"")+'" placeholder="'+esc(t("name"))+'" style="margin-top:12px"><input id="p_school" value="'+esc(S.school||"")+'" placeholder="'+esc(S.kind==="school"?cl("स्कूल का नाम","School name"):cl("कॉलेज का नाम","College name"))+'" style="margin-top:8px"><textarea id="p_addr" rows="2" placeholder="'+esc(cl("पता","Address"))+'" style="margin-top:8px;width:100%">'+esc(S.addr||"")+'</textarea><button style="width:100%;margin-top:8px" data-a="savepro">'+esc(cl("सेव करें","Save"))+'</button></div>';
-  return pc+'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
+  return pc+shareCard()+'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
 }
 app.addEventListener("change",function(ev){var el=ev.target;
   if(el.id==="n_f"){nf=el.value;go();return}
