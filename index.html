@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0B2559">
+<meta name="theme-color" content="#070d1f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -12,9 +12,8 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: fixed navy header, scrolling content, bottom tab bar. Navy + orange, light and dark themes. */
-:root{--bg:#F3F5FA;--card:#fff;--fg:#0E1B3D;--mut:#5B6785;--navy:#0B2559;--navy2:#143A82;--acc:#FF7A00;--accfg:#fff;--line:#DCE2EF;--ok:#1E9E5A;--bad:#D6402F;--brand-blue:#1747B8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1226;--card:#121C38;--fg:#EAF0FF;--mut:#9AA7C7;--acc:#FF8A1F;--line:#24325A;--ok:#4CC98A;--bad:#FF7A6B;--brand-blue:#6B98FF;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0A1226;--card:#121C38;--fg:#EAF0FF;--mut:#9AA7C7;--acc:#FF8A1F;--line:#24325A;--ok:#4CC98A;--bad:#FF7A6B;--brand-blue:#6B98FF;color-scheme:dark}
+:root{--bg:#070d1f;--card:#0d1634;--fg:#f4efe4;--mut:#9aa3bd;--navy:#0c1736;--navy2:#16295c;--acc:#d8b86a;--acc2:#f0dc9d;--accfg:#0a1020;--line:rgba(216,184,106,.28);--ok:#4CC98A;--bad:#FF7A6B;--brand-blue:#d8b86a;color-scheme:dark}
+html.lt{--bg:#F3F5FA;--card:#fff;--fg:#0E1B3D;--mut:#5B6785;--navy:#0B2559;--navy2:#143A82;--acc:#FF7A00;--acc2:#FFB03B;--accfg:#fff;--line:#DCE2EF;--ok:#1E9E5A;--bad:#D6402F;--brand-blue:#1747B8;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0}
 img{max-width:100%}
@@ -51,14 +50,14 @@ li .t{flex:1;min-width:0;overflow-wrap:anywhere}
 li .t small{display:block;color:var(--mut)}
 li.done .t b{text-decoration:line-through;color:var(--mut)}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
-.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;font-family:Georgia,"Noto Serif",serif}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .stat{padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .stat small{color:var(--mut);display:block}
 .bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#FFB03B);border-radius:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:8px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600}
 .empty{color:var(--mut);text-align:center;padding:14px 0;margin:0}
 nav.tabs{position:sticky;bottom:0;margin:0 -16px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:2px;z-index:9}
 nav.tabs button{background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 2px;min-height:52px;border-radius:12px}
@@ -209,8 +208,8 @@ function vMoney(){
   var spent=L.reduce(function(a,e){return a+e.amt},0),dim=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),left=S.pocket*dim-spent;
   var h='<div class="card"><h2>'+esc(t("pocket"))+'</h2><div class="row"><div class="grow"><input id="m_pocket" type="number" min="0" inputmode="decimal" value="'+(S.pocket||"")+'" placeholder="₹"></div><button data-a="setpocket">'+esc(t("add"))+'</button></div>';
   h+='<div class="stats" style="margin-top:12px"><div class="stat"><small>'+esc(t("monthTotal"))+'</small><span class="big">'+rs(spent)+'</span></div><div class="stat"><small>'+esc(t("left"))+'</small><span class="big '+(left<0?"bad":"ok")+'">'+rs(left)+'</span></div></div></div>';
-  h+='<div class="card"><h2>'+esc(t("spent"))+'</h2><div class="row"><div class="grow"><input id="m_amt" type="number" min="0" inputmode="decimal" placeholder="'+esc(t("amount"))+'"></div><div class="grow"><select id="m_cat">'+CATS.map(function(c){return'<option value="'+c+'">'+esc(t(c))+'</option>'}).join("")+'</select></div><button data-a="addexp">'+esc(t("add"))+'</button></div>';
-  h+=L.length?'<ul class="list">'+L.map(function(e){return'<li><div class="t"><b>'+esc(t(e.cat))+'</b><small>'+esc(fd(e.date))+'</small></div><b>'+rs(e.amt)+'</b><button class="x" data-a="del" data-v="exp:'+e.id+'">×</button></li>'}).join("")+'</ul>':'<p class="empty">'+esc(t("noItems"))+'</p>';
+  h+='<div class="card"><h2>'+esc(t("spent"))+'</h2><div class="row"><div class="grow"><input id="m_amt" type="number" min="0" inputmode="decimal" placeholder="'+esc(t("amount"))+'"></div><div class="grow"><select id="m_cat">'+CATS.map(function(c){return'<option value="'+c+'">'+esc(t(c))+'</option>'}).join("")+'</select></div><button data-a="addexp">'+esc(t("add"))+'</button></div><div style="margin-top:8px"><input id="m_note" maxlength="60" placeholder="'+esc(cl("किस पर ख़र्च किया? अपने शब्दों में लिखें","What did you spend on? Write in your own words"))+'"></div>';
+  h+=L.length?'<ul class="list">'+L.map(function(e){return'<li><div class="t"><b>'+esc(e.note?e.note:t(e.cat))+'</b><small>'+esc((e.note?t(e.cat)+" · ":"")+fd(e.date))+'</small></div><b>'+rs(e.amt)+'</b><button class="x" data-a="del" data-v="exp:'+e.id+'">×</button></li>'}).join("")+'</ul>':'<p class="empty">'+esc(t("noItems"))+'</p>';
   return h+'</div>';
 }
 function vSave(){
@@ -251,7 +250,7 @@ app.addEventListener("click",function(ev){
     location.href="intent:#Intent;action=android.intent.action.SET_ALARM;i.android.intent.extra.alarm.HOUR="+(+it.time.slice(0,2))+";i.android.intent.extra.alarm.MINUTES="+(+it.time.slice(3,5))+";S.android.intent.extra.alarm.MESSAGE="+encodeURIComponent(it.title+cl(" पढ़ने का समय"," study time"))+";end";return}
   if(a==="calitem"){var ie=S.items.filter(function(z){return z.id===x})[0];if(!ie)return;if(!isAnd()){toast(cl("यह सिर्फ़ Android फ़ोन में चलता है","Android phones only"));return}
     var ms=Date.parse(ie.date+"T00:00:00Z");location.href="intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;S.title="+encodeURIComponent(ie.title)+";l.beginTime="+ms+";l.endTime="+(ms+86400000)+";B.allDay=true;end";return}
-  if(a==="theme"){try{localStorage.setItem("ss_theme",document.documentElement.classList.contains("dk")?"l":"d")}catch(e){}applyTheme();go();return}
+  if(a==="theme"){try{localStorage.setItem("ss_theme",document.documentElement.classList.contains("lt")?"d":"l")}catch(e){}applyTheme();go();return}
   if(a==="setwg"){S.wg=Math.max(60,Math.round((+v("w_h")||10)*60));save();go();return}
   if(a==="alstop"){if(window.__alstop)window.__alstop();return}
   if(a==="alon"){var tm0=v("al_t")||S.al.t;S.al.t=tm0;S.al.on=!S.al.on;S.al.last="";save();if(S.al.on){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast(cl("चालू: "+tm0+" पर घंटी बजेगी (ऐप खुला हो तो)","On: rings at "+tm0+" while app is open"))}go();return}
@@ -286,7 +285,7 @@ app.addEventListener("click",function(ev){
   else if(a==="addatt"){var s=v("s_sub");if(!s)return;S.att.push({id:uid(),sub:s,a:+v("s_a")||0,h:+v("s_h")||0});save();go()}
   else if(a==="del"){var p=x.split(":"),k=p[0]==="item"?"items":p[0];S[k]=S[k].filter(function(i){return i.id!==p[1]});save();go()}
   else if(a==="setpocket"){S.pocket=+v("m_pocket")||0;save();go()}
-  else if(a==="addexp"){var am=+v("m_amt");if(!(am>0))return;S.exp.push({id:uid(),amt:am,cat:v("m_cat"),date:today()});save();go()}
+  else if(a==="addexp"){var am=+v("m_amt");if(!(am>0))return;S.exp.push({id:uid(),amt:am,cat:v("m_cat"),note:(v("m_note")||"").trim().slice(0,60),date:today()});save();go()}
   else if(a==="setgoal"){S.goal={name:v("g_goal"),target:+v("g_target")||0};save();go()}
   else if(a==="addsav"){var sv=+v("v_amt");if(!(sv>0))return;S.sav.push({id:uid(),amt:sv,date:today()});save();go()}
   else if(a==="setname"){S.name=v("p_name");save();go()}
@@ -362,12 +361,12 @@ function badgeCard(){var m=minsOn(today()),st=streak(),tot=totMin(),left=Math.ma
   else msg=st>0?cl("आपकी "+st+" दिन की लड़ी टूटने न दें। आज "+hm(S.dg)+" पढ़ें।","Don't break your "+st+"-day streak. Study "+hm(S.dg)+" today."):cl("आज से शुरुआत करें: "+hm(S.dg)+" का लक्ष्य।","Start today: goal "+hm(S.dg)+".");
   var B=[[tot>0,cl("पहला कदम","First step")],[st>=3,cl("3 दिन","3 days")],[st>=7,cl("7 दिन","7 days")],[st>=30,cl("30 दिन","30 days")],[tot>=600,cl("10 घंटे","10 hrs")],[tot>=3000,cl("50 घंटे","50 hrs")],[tot>=6000,cl("100 घंटे","100 hrs")]];
   var nx=st<3?cl((3-st)+" दिन और: 3 दिन का बैज",(3-st)+" more days: 3-day badge"):st<7?cl((7-st)+" दिन और: 7 दिन का बैज",(7-st)+" more days: 7-day badge"):st<30?cl((30-st)+" दिन और: 30 दिन का बैज",(30-st)+" more days: 30-day badge"):cl("आप चैंपियन हैं!","You are a champion!");
-  return'<div class="card"><h3>'+esc(cl("आपकी लड़ी: ","Your streak: ")+st+cl(" दिन"," days"))+'</h3><p style="margin:0 0 10px">'+esc(msg)+'</p><div class="row" style="flex-wrap:wrap;gap:6px">'+B.map(function(b){return'<span style="padding:5px 11px;border-radius:999px;font-size:13px;font-weight:700;'+(b[0]?'background:var(--acc);color:#fff':'background:var(--line);color:var(--mut)')+'">'+(b[0]?'★ ':'')+esc(b[1])+'</span>'}).join("")+'</div><p style="margin:10px 0 0;color:var(--mut);font-size:13px">'+esc(nx)+'</p></div>'}
+  return'<div class="card"><h3>'+esc(cl("आपकी लड़ी: ","Your streak: ")+st+cl(" दिन"," days"))+'</h3><p style="margin:0 0 10px">'+esc(msg)+'</p><div class="row" style="flex-wrap:wrap;gap:6px">'+B.map(function(b){return'<span style="padding:5px 11px;border-radius:999px;font-size:13px;font-weight:700;'+(b[0]?'background:var(--acc);color:var(--accfg)':'background:var(--line);color:var(--mut)')+'">'+(b[0]?'★ ':'')+esc(b[1])+'</span>'}).join("")+'</div><p style="margin:10px 0 0;color:var(--mut);font-size:13px">'+esc(nx)+'</p></div>'}
 
-(function(){var st=document.createElement("style");st.textContent="html.dk{--bg:#071533;--card:#0f2350;--fg:#eaf0ff;--mut:#a3b3d9;--line:#1d3a7a;--navy:#06142f;--navy2:#0d2a66}html.dk input,html.dk select,html.dk textarea{background:#0a1c44;color:#eaf0ff;border-color:#1d3a7a}.lkr{display:grid;gap:10px;text-align:center}.lkr a{text-decoration:none;color:var(--fg);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.lkr a i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.wbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.wbar b{display:block;height:100%;background:var(--acc)}.alov{position:fixed;inset:0;z-index:999;background:rgba(7,21,51,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}.alov b{font-size:64px}.alov button{font-size:20px;padding:14px 40px}";document.head.appendChild(st)})();
-function applyTheme(){try{document.documentElement.classList.toggle("dk",localStorage.getItem("ss_theme")==="d")}catch(e){}}
+(function(){var st=document.createElement("style");st.textContent="html:not(.lt) .seg button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}html:not(.lt) header.top{border-bottom:1px solid var(--line)}html:not(.lt) .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--card)}.lkr{display:grid;gap:10px;text-align:center}.lkr a{text-decoration:none;color:var(--fg);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.lkr a i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}.wbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.wbar b{display:block;height:100%;background:var(--acc)}.alov{position:fixed;inset:0;z-index:999;background:rgba(7,21,51,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}.alov b{font-size:64px}.alov button{font-size:20px;padding:14px 40px}";document.head.appendChild(st)})();
+function applyTheme(){try{document.documentElement.classList.toggle("lt",localStorage.getItem("ss_theme")==="l")}catch(e){}}
 applyTheme();
-function themeCard(){var d=document.documentElement.classList.contains("dk");return'<div class="card"><h3>'+esc(cl("रंग-रूप","Appearance"))+'</h3><button class="ghost" style="width:100%" data-a="theme">'+esc(d?cl("हल्का मोड चालू करें","Switch to light mode"):cl("डार्क मोड चालू करें","Switch to dark mode"))+'</button></div>'}
+function themeCard(){var d=document.documentElement.classList.contains("lt");return'<div class="card"><h3>'+esc(cl("रंग-रूप","Appearance"))+'</h3><button class="ghost" style="width:100%" data-a="theme">'+esc(d?cl("गोल्ड थीम चालू करें","Switch to Gold theme"):cl("हल्का मोड चालू करें","Switch to light mode"))+'</button></div>'}
 function subChart(){var m={},i;for(i=0;i<7;i++){var d=addDays(-i);S.logs.forEach(function(l){if(l.date===d)m[l.sub]=(m[l.sub]||0)+l.min})}
   var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]}),h='<div class="card"><h3>'+esc(cl("विषय-वार पढ़ाई (7 दिन)","Study by subject (7 days)"))+'</h3>';
   if(!k.length)return h+'<p style="margin:0;color:var(--mut)">'+esc(cl("पढ़ाई दर्ज करते ही यहाँ विषय-वार समय दिखेगा।","Log study time to see subject-wise time here."))+'</p></div>';
@@ -468,7 +467,7 @@ function vMe(){
   else if(!CU)cc+='<p style="margin:0 0 10px;color:var(--mut)">'+esc(cl("Google से जुड़ें। फ़ोन बदलने पर भी आपका डेटा वापस मिलेगा।","Sign in with Google. Your data comes back even on a new phone."))+'</p><button style="width:100%" data-a="gsign">'+esc(cl("Google से लॉगिन करें","Continue with Google"))+'</button>';
   else cc+='<p style="margin:0 0 10px">'+esc(CU.email||"")+'</p><div class="row"><button class="grow" data-a="gsync">'+esc(cl("अभी सेव करें","Save now"))+'</button><button class="ghost grow" data-a="gout">'+esc(cl("Google हटाएँ","Disconnect"))+'</button></div>';
   cc+='</div>';
-  var pc='<div class="card"><h2>'+esc(cl("मेरी जानकारी","My details"))+'</h2><div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="width:72px;height:72px;border-radius:50%;background:var(--bg2,#e8ecf5);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center">'+(S.photo?'<img src="'+S.photo+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b style="font-size:28px">'+esc((S.name||"?").charAt(0).toUpperCase())+'</b>')+'</div><div class="grow"><label class="ghost" style="display:inline-block;padding:8px 12px;border-radius:10px;cursor:pointer">'+esc(cl("फ़ोटो चुनें","Choose photo"))+'<input id="p_photo" type="file" accept="image/*" style="display:none"></label>'+(S.photo?' <button class="ghost" data-a="rmphoto">×</button>':'')+'</div></div><input id="p_name2" value="'+esc(S.name||"")+'" placeholder="'+esc(t("name"))+'" style="margin-top:12px"><input id="p_school" value="'+esc(S.school||"")+'" placeholder="'+esc(S.kind==="school"?cl("स्कूल का नाम","School name"):cl("कॉलेज का नाम","College name"))+'" style="margin-top:8px"><textarea id="p_addr" rows="2" placeholder="'+esc(cl("पता","Address"))+'" style="margin-top:8px;width:100%">'+esc(S.addr||"")+'</textarea><button style="width:100%;margin-top:8px" data-a="savepro">'+esc(cl("सेव करें","Save"))+'</button></div>';
+  var pc='<div class="card"><h2>'+esc(cl("मेरी जानकारी","My details"))+'</h2><div class="row" style="align-items:center;gap:14px;flex-wrap:nowrap"><div style="width:72px;height:72px;border-radius:50%;background:var(--navy2);border:2px solid var(--acc);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center">'+(S.photo?'<img src="'+S.photo+'" alt="" style="width:100%;height:100%;object-fit:cover">':'<b style="font-size:28px">'+esc((S.name||"?").charAt(0).toUpperCase())+'</b>')+'</div><div class="grow"><label class="ghost" style="display:inline-block;padding:8px 12px;border-radius:10px;cursor:pointer">'+esc(cl("फ़ोटो चुनें","Choose photo"))+'<input id="p_photo" type="file" accept="image/*" style="display:none"></label>'+(S.photo?' <button class="ghost" data-a="rmphoto">×</button>':'')+'</div></div><input id="p_name2" value="'+esc(S.name||"")+'" placeholder="'+esc(t("name"))+'" style="margin-top:12px"><input id="p_school" value="'+esc(S.school||"")+'" placeholder="'+esc(S.kind==="school"?cl("स्कूल का नाम","School name"):cl("कॉलेज का नाम","College name"))+'" style="margin-top:8px"><textarea id="p_addr" rows="2" placeholder="'+esc(cl("पता","Address"))+'" style="margin-top:8px;width:100%">'+esc(S.addr||"")+'</textarea><button style="width:100%;margin-top:8px" data-a="savepro">'+esc(cl("सेव करें","Save"))+'</button></div>';
   return pc+themeCard()+shareCard()+'<div class="card"><h3>'+esc(t("setup"))+'</h3><p style="margin:0 0 10px"><b>'+esc(S.kind==="school"?t("school"):t("college"))+'</b> · '+esc(s)+' · '+esc(t("medium"))+': '+esc(med)+'</p><button class="ghost" data-a="resetup">'+esc(t("setup"))+'</button></div>'+o+dz;
 }
 app.addEventListener("change",function(ev){var el=ev.target;
